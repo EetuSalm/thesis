@@ -1,54 +1,51 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getProductById, type Product } from '../api/api';
+import { getProductById, type Product as ProductType } from '../api/api';
+import { CartContext } from '../context/CartContext'; // 1. Tuodaan Context
 
-export default function Product() {
-  const { id } = useParams();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+export const Product = () => {
+  const { id } = useParams<{ id: string }>();
+  const [product, setProduct] = useState<ProductType | null>(null);
+  const [loading, setLoading] = useState(true);
+  
+  // 2. Haetaan funktio Contextista
+  const context = useContext(CartContext);
 
   useEffect(() => {
-    if (id) {
-      getProductById(id).then((data) => {
+    const fetchProduct = async () => {
+      if (id) {
+        const data = await getProductById(id);
         setProduct(data);
         setLoading(false);
-      });
-    }
+      }
+    };
+    fetchProduct();
   }, [id]);
 
   if (loading) return <p style={{ padding: '2rem' }}>Ladataan tuotteen tietoja...</p>;
   if (!product) return <p style={{ padding: '2rem' }}>Tuotetta ei löytynyt.</p>;
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }}>
-      <Link to="/" style={{ textDecoration: 'none', color: '#0056b3' }}>
-        ← Takaisin etusivulle
-      </Link>
-      
-      <div style={{ display: 'flex', gap: '2rem', marginTop: '2rem', flexWrap: 'wrap' }}>
-        <img 
-          src={product.thumbnail} 
-          alt={product.title} 
-          style={{ width: '300px', borderRadius: '8px', border: '1px solid #eee' }} 
-        />
-        <div style={{ flex: 1, minWidth: '300px' }}>
-          <h1>{product.title}</h1>
-          <h2 style={{ color: '#d9534f' }}>{product.price} €</h2>
+    <div style={{ padding: '0 2rem 2rem 2rem' }}>
+      <Link to="/" style={{ textDecoration: 'none', color: '#007bff' }}>&larr; Takaisin etusivulle</Link>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', marginTop: '2rem' }}>
+        <img src={product.thumbnail} alt={product.title} style={{ maxWidth: '400px', width: '100%', borderRadius: '8px', border: '1px solid #eee' }} />
+        
+        <div style={{ maxWidth: '500px' }}>
+          <h2 style={{ marginTop: 0 }}>{product.title}</h2>
+          <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#333' }}>{product.price} €</p>
           <p style={{ lineHeight: '1.6' }}>{product.description}</p>
-          <button style={{ 
-            padding: '10px 20px', 
-            fontSize: '1.1rem', 
-            backgroundColor: '#007bff', 
-            color: 'white', 
-            border: 'none', 
-            borderRadius: '5px',
-            cursor: 'pointer',
-            marginTop: '1rem'
-          }}>
+          
+          {/* 3. Käytetään Contextista haettua funktiota nappulassa */}
+          <button 
+            onClick={() => context?.addToCart(product)} 
+            style={{ padding: '0.75rem 1.5rem', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '4px', fontSize: '1rem', cursor: 'pointer', marginTop: '1rem' }}
+          >
             Lisää ostoskoriin
           </button>
         </div>
       </div>
     </div>
   );
-}
+};
