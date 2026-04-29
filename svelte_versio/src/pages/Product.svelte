@@ -13,10 +13,8 @@
     loading = false;
   });
 
-  // Funktio, joka lisää tuotteen koriin
   function addToCart() {
     if (product) {
-      // cart.update hakee vanhan tilan (items) ja palauttaa uuden taulukon
       cart.update(items => [...items, product!]);
       alert(`${product.title} lisätty ostoskoriin!`);
     }
